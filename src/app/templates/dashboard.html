@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard - Financial Reporting</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .header {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .header h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+        .header p { color: #666; font-size: 16px; }
+        .upload-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        .upload-card {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        .upload-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+        .upload-card h3 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 20px;
+            text-align: center;
+        }
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+        .file-input-wrapper input[type=file] {
+            position: absolute;
+            left: -9999px;
+        }
+        .file-label {
+            display: block;
+            padding: 15px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        .file-label:hover { 
+            background: linear-gradient(135deg, #5a67d8 0%, #6b46c1 100%); 
+        }
+        .file-chosen {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%) !important;
+        }
+        .file-name-display {
+            display: block;
+            font-size: 14px;
+            max-width: 250px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        textarea {
+            width: 100%;
+            height: 200px;
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 12px;
+            font-family: monospace;
+            font-size: 14px;
+            resize: vertical;
+            transition: all 0.3s ease;
+            margin-bottom: 15px;
+        }
+        textarea:focus {
+            outline: none;
+            border-color: #4facfe;
+            box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.1);
+        }
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(72, 187, 120, 0.4);
+        }
+        @media (max-width: 768px) {
+            .upload-section { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Welcome back, {{ email }}!</h1>
+        <p>Upload financial data for analysis</p>
+    </div>
+    
+    <div class="upload-section">
+        <!-- CSV Upload -->
+        <div class="upload-card">
+            <h3>📊 Upload CSV File</h3>
+            <form id="csv-upload-form" enctype="multipart/form-data">
+                <div class="file-input-wrapper">
+                    <input type="file" id="file" name="file" accept=".csv" required onchange="updateFileName(this)">
+                    <label for="file" class="file-label">
+                        <span id="file-name">Choose CSV File</span>
+                    </label>
+                </div>
+                <button type="submit" class="submit-btn">Analyze CSV</button>
+            </form>
+        </div>
+        
+        <!-- HTML Table Upload -->
+        <div class="upload-card">
+            <h3>📋 Paste HTML Table</h3>
+            <form id="html-upload-form">
+                <textarea name="html_text" placeholder="Paste your HTML table here...&#10;&lt;table&gt;&lt;tr&gt;&lt;th&gt;Date&lt;/th&gt;&lt;th&gt;Description&lt;/th&gt;&lt;th&gt;Amount&lt;/th&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;2025-01-01&lt;/td&gt;&lt;td&gt;Salary&lt;/td&gt;&lt;td&gt;5000&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;"></textarea>
+                <button type="submit" class="submit-btn">Parse HTML</button>
+            </form>
+        </div>
+    </div>
+
+<script>
+    function updateFileName(input) {
+        const fileNameSpan = document.getElementById('file-name');
+        const label = fileNameSpan.parentElement;
+        
+        if (input.files && input.files[0]) {
+            const fileName = input.files[0].name;
+            fileNameSpan.textContent = `📁 ${fileName}`;
+            fileNameSpan.classList.add('file-name-display');
+            label.classList.add('file-chosen');
+        } else {
+            fileNameSpan.textContent = 'Choose CSV File';
+            fileNameSpan.classList.remove('file-name-display');
+            label.classList.remove('file-chosen');
+        }
+    }
+
+    let authToken = localStorage.getItem('jwt_token'); // Load stored token
+
+    // Intercept all fetch/API calls to add token
+    const originalFetch = window.fetch;
+    window.fetch = function(...args) {
+        if (authToken) {
+            args[1] = args[1] || {};
+            args[1].headers = {
+                ...args[1].headers,
+                'Authorization': `Bearer ${authToken}`
+            };
+        }
+        return originalFetch.apply(this, args);
+    };
+    // CSV Upload handler
+    document.getElementById('csv-upload-form').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+        
+        try {
+            const response = await fetch('/app/upload', {
+                method: 'POST',
+                body: formData
+            });
+            const data = await response.json();
+            
+            if (response.ok) {
+                alert(`Success! ${data.rows} rows processed.`);
+                // Optionally show results in UI
+            } else {
+                alert('Error: ' + data.detail || data.error);
+            }
+        } catch (error) {
+            alert('Upload failed: ' + error.message);
+        }
+    });
+
+    // HTML Upload handler
+    document.getElementById('html-upload-form').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+        
+        try {
+            const response = await fetch('/app/upload', {
+                method: 'POST',
+                body: formData
+            });
+            const data = await response.json();
+            
+            if (response.ok) {
+                alert(`Success! ${data.row_count} rows parsed.`);
+            } else {
+                alert('Error: ' + data.detail || data.error);
+            }
+        } catch (error) {
+            alert('Upload failed: ' + error.message);
+        }
+    });
+    
+</script>
+</body>
+</html>
+

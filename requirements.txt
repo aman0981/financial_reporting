@@ -1,0 +1,15 @@
+fastapi[standard]
+sqlalchemy
+asyncpg
+passlib[bcrypt]
+bcrypt==4.3.0
+alembic
+pydantic-settings
+itsdangerous
+motor
+pandas
+bs4
+python-jose[cryptography]  
+python-multipart
+beautifulsoup4
+pytest
